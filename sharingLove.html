@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sharing Love</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+        <div id="gradientContainer"></div>
+        <header>
+            <button id="settingsBtn" title="Paramètres">⚙️</button>
+            <div id="settingsModal">
+        </header>
+        <main>
+            <p id="score" style="display:none;">0</p>
+            <section id="selfCarePanel">
+                <h2>Auto‑soins</h2>
+                <div id="selfCareList"></div>
+                <button id="cheatBtn">Cheat ×1000</button>
+                <button id="resetBtn">Réinitialiser</button>
+            </section>
+        </main>
+        <footer>
+            <p>©Sharing Love JS by Stacy</p>
+        </footer>
+        <p id="rawScore" style="display:none;"></p>
+    </div>
+    <script src="core.js"></script>
+    <script src="script.js"></script>
+    <script src="selfCare.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (typeof applyPalette === "function") {
+                applyPalette("trans");
+            }
+        });
+    </script>
+    <script>
+        loadCares();
+        renderCares();
+    </script>
+</body>
+
+</html>

@@ -11,26 +11,65 @@
     Date: 05 December 2025
 -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sharing Love</title>
-    <!--_________________________________style.css-->
+    <title>Growing Love</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <!--_________________________________body content-->
-    <p>Score : <a id="score">0</a></p>
-    <button id="loveButton" onClick="onTap()">heart-filled-symbolic</button>
-    <button id="bonusButton" onClick="bonusTap()">Get Bonus</button>
-    <!--_________________________________script.js-->
-    <script src="style.js"></script>
+    <div id="app">
+        <!-- Header with Settings button -->
+        <header>
+            <button id="settingsBtn" title="Paramètres">⚙️</button>
+            <div id="settingsModal">
+                <strong>Choisir un drapeau :</strong>
+                <label><input type="radio" name="flag" value="trans" checked> Trans</label>
+                <label><input type="radio" name="flag" value="pride"> Pride</label>
+                <label><input type="radio" name="flag" value="bisexual"> Bisexual</label>
+                <label><input type="radio" name="flag" value="lesbian"> Lesbian</label>
+                <label><input type="radio" name="flag" value="pansexual"> Pansexual</label>
+                <label><input type="radio" name="flag" value="agender"> Agender</label>
+                <label><input type="radio" name="flag" value="boyflux"> Boyflux</label>
+                <label><input type="radio" name="flag" value="asexual"> Asexual</label>
+                <label><input type="radio" name="flag" value="aromantic"> Aromantic</label>
+                <label><input type="radio" name="flag" value="genderfluid"> Genderfluid</label>
+                <!-- Future flags can be added here -->
+            </div>
+        </header>
+
+        <!-- Score -->
+        <p class="txt">Score : <a id="score">0</a></p>
+
+        <!-- Heart button (still the same SVG) -->
+        <svg id="loveButton" class="heart" role="button" tabindex="0" onclick="onTap(event)"
+            onkeydown="if(event.key==='Enter'||event.key===' ') {event.preventDefault(); onTap(event);}"
+            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-label="Cœur">
+
+            <defs id="gradientContainer"></defs>
+
+            <path
+                d="M32 58s-1-.5-2-1c-13-9-26-21-26-35 0-9 7-16 16-16 5 0 9 2 12 6 3-4 7-6 12-6 9 0 16 7 16 16 0 14-13 26-26 35-1 .5-2 1-2 1z"
+                fill="url(#heartGrad)" stroke="none" />
+        </svg>
+
+        <!-- Bonus button (à supprimer) -->
+        <button id="bonusButton" onClick="bonusTap()">Self Care</button>
+        <button id="bonusButton1"><a href="sharingLove.html">Self Care</a></button>
+        <!-- Footer (still part of the flex column) -->
+        <footer>
+            <p class="txt">©Sharing Love JS by Stacy</p>
+        </footer>
+    </div>
+
+    <script src="core.js"></script>
+    <script src="script.js"></script>
+    <script src="selfCare.js"></script>
+    <script src="settings.js"></script>
+    <div id="floatingHearts"></div>
 </body>
-<footer>
-    <p>©Sharing Love JS by Stacy</p>
-</footer>
 
 </html>
