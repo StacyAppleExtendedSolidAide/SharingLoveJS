@@ -124,11 +124,26 @@ function buildLinearGradient(colors, id = "heartGrad") {
 
 }
 
+function randomFlagColor() {
+    const selected = document.querySelector('input[name="flag"]:checked').value;
+    const palette = FLAG_PALETTES[selected];
+    if (!palette || palette.length === 0) return "#ffffff";
+    const idx = Math.floor(Math.random() * palette.length);
+    return palette[idx];
+}
+
+function updateBackHeartColorTransition() {
+    const backHeartSvg = document.getElementById('backHeartPath');
+    if (!backHeartSvg) return;
+    const color = randomFlagColor();
+    backHeartSvg.setAttribute('fill', color);
+}
 
 
 function applyPalette(paletteName) {
     const colors = FLAG_PALETTES[paletteName];
     if (!colors) return;
+    localStorage.setItem('selectedPalette', paletteName);
     const app = document.getElementById("app");
     app.style.backgroundImage = buildCssLinearGradient(colors);
     const container = document.getElementById("gradientContainer");
@@ -138,12 +153,44 @@ function applyPalette(paletteName) {
 
     if (heartPath) {
         heartPath.setAttribute("fill", "url(#heartGrad)");
+        //      updateBackHeartColor();
     }
+}
+
+
+function insertFlagPreviews() {
+    const radios = document.querySelectorAll('input[name="flag"]');
+    radios.forEach(radio => {
+        const label = radio.parentNode;
+        if (label.querySelector('.flag-preview')) return;
+
+        const paletteName = radio.value;
+        const colors = FLAG_PALETTES[paletteName] || [];
+        if (colors.length === 0) return;
+
+        const preview = document.createElement('span');
+        preview.className = 'flag-preview';
+        preview.style.display = 'inline-block';
+
+        const n = colors.length;
+        const stops = [];
+
+        colors.forEach((c, i) => {
+            const start = (i / n) * 100;
+            const end = ((i + 1) / n) * 100;
+            stops.push(`${c} ${start}%`);
+            stops.push(`${c} ${end}%`);
+        });
+
+        preview.style.background = `linear-gradient(to bottom, ${stops.join(', ')})`;
+        label.insertBefore(preview, label.firstChild);
+    });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
     const settingsBtn = document.getElementById("settingsBtn");
     const modal = document.getElementById("settingsModal");
+
     settingsBtn.addEventListener("click", () => {
         modal.style.display = (modal.style.display === "block") ? "none" : "block";
     });
@@ -153,50 +200,43 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    function insertFlagPreviews() {
-        const radios = document.querySelectorAll('input[name="flag"]');
-
-        radios.forEach(radio => {
-            const label = radio.parentNode;
-            if (label.querySelector('.flag-preview')) return;
-
-            const paletteName = radio.value;
-            const colors = FLAG_PALETTES[paletteName] || [];
-            if (colors.length === 0) return;
-
-            const preview = document.createElement('span');
-            preview.className = 'flag-preview';
-            preview.style.display = 'inline-block';
-
-            const n = colors.length;
-            const stops = [];
-
-            colors.forEach((c, i) => {
-                const start = (i / n) * 100;
-                const end = ((i + 1) / n) * 100;
-                stops.push(`${c} ${start}%`);
-                stops.push(`${c} ${end}%`);
-            });
-
-            const gradient = `linear-gradient(to bottom, ${stops.join(', ')})`;
-            preview.style.background = gradient;
-
-            label.insertBefore(preview, label.firstChild);
-        });
-    }
+    const savedPalette = localStorage.getItem('selectedPalette') || 'trans';
+    const savedRadio = document.querySelector(`input[name="flag"][value="${savedPalette}"]`);
+    if (savedRadio) savedRadio.checked = true;
+    applyPalette(savedPalette);
 
     insertFlagPreviews();
+    const backHeartPath = document.getElementById('backHeartPath');
+    if (backHeartPath) {
+        updateBackHeartColorTransition();
+        if (!window._backHeartTimer) {
+            window._backHeartTimer = setInterval(updateBackHeartColorTransition, 1000);
+        }
+    }
+
     const radios = document.querySelectorAll('input[name="flag"]');
     radios.forEach(r => r.addEventListener("change", (e) => {
         applyPalette(e.target.value);
+        const backHeartPath = document.getElementById('backHeartPath');
+        if (backHeartPath) {
+            updateBackHeartColorTransition();
+        }
+        //        const backHeartPath = document.getElementById('backHeartPath');
+        //       if (backHeartPath) {
+        //           updateBackHeartColorTransition();
+        //           setInterval(updateBackHeartColorTransition, 1000);
+        //        }
     }));
-
-    applyPalette("trans");
 });
-function randomFlagColor() {
-    const selected = document.querySelector('input[name="flag"]:checked').value;
-    const palette = FLAG_PALETTES[selected];
-    if (!palette || palette.length === 0) return "#ffffff";
-    const idx = Math.floor(Math.random() * palette.length);
-    return palette[idx];
-}
+
+//const savedPalette = localStorage.getItem('selectedPalette') || 'trans';
+//applyPalette(savedPalette);
+
+
+window.addEventListener('storage', (e) => {
+    if (e.key === 'selectedPalette' && e.newValue) {
+        applyPalette(e.newValue);
+        const radio = document.querySelector(`input[name="flag"][value="${e.newValue}"]`);
+        if (radio) radio.checked = true;
+    }
+});

@@ -52,6 +52,10 @@ header {
     z-index: 5;
 }
 
+#backHeart path {
+    transition: fill 1s ease-in-out;
+}
+
 #settingsBtn {
     position: absolute;
     right: 0.8rem;
