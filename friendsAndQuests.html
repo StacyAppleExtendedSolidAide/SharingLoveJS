@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friends & Quests</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="settings.js"></script>
+    <script>
+        if (typeof window.applySavedBackground === "function") {
+            window.applySavedBackground();
+        }
+    </script>
+    <!-- Bibliothèques externes -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+</head>
+
+<body>
+    <div id="app">
+
+        <header>
+            <a href="index.html">
+                <svg id="backHeart" viewBox="0 0 64 64" width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 58s-1-.5-2-1c-13-9-26-21-26-35
+                     0-9 7-16 16-16 5 0 9 2 12 6
+                     3-4 7-6 12-6 9 0 16 7 16 16
+                     0 14-13 26-26 35-1 .5-2 1-2 1z" id="backHeartPath" stroke="#000" stroke-width="2" />
+                </svg>
+            </a>
+            <button id="settingsBtn" title="Paramètres">⚙️</button>
+
+            <div id="settingsModal">
+                <strong>Choisir un drapeau :</strong>
+                <label><input type="radio" name="flag" value="trans"> Trans</label>
+                <label><input type="radio" name="flag" value="pride"> Pride</label>
+                <label><input type="radio" name="flag" value="bisexual"> Bisexual</label>
+                <label><input type="radio" name="flag" value="lesbian"> Lesbian</label>
+                <label><input type="radio" name="flag" value="pansexual"> Pansexual</label>
+                <label><input type="radio" name="flag" value="agender"> Agender</label>
+                <label><input type="radio" name="flag" value="boyflux"> Boyflux</label>
+                <label><input type="radio" name="flag" value="asexual"> Asexual</label>
+                <label><input type="radio" name="flag" value="aromantic"> Aromantic</label>
+                <label><input type="radio" name="flag" value="genderfluid"> Genderfluid</label>
+            </div>
+        </header>
+
+        <!-- ======== FORMULAIRE DE CRÉATION / PROFIL ======== -->
+        <section id="creationSection">
+            <h3>Créer votre avatar</h3>
+
+            <div id="iconPicker">
+                <label>Icône :
+                    <select id="avatarSelect">
+                        <option value="👩‍⚕️">👩‍⚕️</option>
+                        <option value="👩🏻‍💻">👩🏻‍💻</option>
+                        <option value="👨‍💼">👨‍💼</option>
+                        <option value="🙋🏻‍♂️">🙋🏻‍♂️</option>
+                        <option value="🧑‍🚀">🧑‍🚀</option>
+                        <option value="🤖">🤖</option>
+                    </select>
+                </label>
+            </div>
+
+            <div id="pseudoPicker">
+                <label>Pseudonyme :
+                    <input type="text" id="pseudoInput" placeholder="ex : Stacy">
+                </label>
+            </div>
+
+            <div id="flagPicker">
+                <strong>Choisir un drapeau :</strong><br>
+                <label><input type="radio" name="profileFlag" value="trans" checked> Trans</label>
+                <label><input type="radio" name="profileFlag" value="pride"> Pride</label>
+                <label><input type="radio" name="profileFlag" value="bisexual"> Bisexual</label>
+                <label><input type="radio" name="profileFlag" value="lesbian"> Lesbian</label>
+                <label><input type="radio" name="profileFlag" value="pansexual"> Pansexual</label>
+                <label><input type="radio" name="profileFlag" value="agender"> Agender</label>
+                <label><input type="radio" name="profileFlag" value="boyflux"> Boyflux</label>
+                <label><input type="radio" name="profileFlag" value="asexual"> Asexual</label>
+                <label><input type="radio" name="profileFlag" value="aromantic"> Aromantic</label>
+                <label><input type="radio" name="profileFlag" value="genderfluid"> Genderfluid</label>
+            </div>
+
+            <button id="validateProfileBtn">Valider & générer le code</button>
+        </section>
+
+        <section id="profileSection" style="display:none;">
+            <h3>Mon profil</h3>
+            <p id="profileDisplay"></p>
+            <p>Côeurs disponibles : <span id="heartInventory">0</span></p>
+            <button id="useHeartBtn">Utiliser 1 cœur (+10 % score)</button>
+            <button id="editProfileBtn">Modifier le profil</button>
+        </section>
+
+        <!-- ======== CODE / QR DE MON PROFIL ======== -->
+        <section id="qrSection" style="margin-top:1.5rem;">
+            <h3>Mon identifiant (crypté)</h3>
+            <canvas id="qrCanvas"></canvas>
+            <p id="textCode" style="font-family:monospace;word-break:break-all;"></p>
+
+            <div>
+                <textarea id="copyArea" rows="2" readonly style="width:100%;"></textarea>
+                <button id="copyBtn">Copier le code</button>
+            </div>
+        </section>
+
+        <!-- ======== AJOUTER UN AMI ======== -->
+        <section id="addFriendSection" style="margin-top:2rem;">
+            <h3>Ajouter un ami</h3>
+            <button id="scanFriendBtn">Scanner le QR‑code d’un ami</button>
+            <input type="file" id="qrFriendFile" accept="image/*" style="display:none;">
+            <label style="display:block;margin-top:0.5rem;">
+                Ou coller le code crypté :
+                <input type="text" id="friendCodePaste" placeholder="code crypté">
+            </label>
+            <button id="pasteFriendBtn">Valider le code</button>
+        </section>
+
+        <!-- ======== LISTE D'AMIS ======== -->
+        <section id="friendsListSection" style="margin-top:2rem;">
+            <h3>Mes amis</h3>
+            <ul id="friendsList"></ul>
+            <p id="noFriendsMsg">Vous n’avez encore aucun ami.</p>
+        </section>
+
+        <!-- ======== ENVOYER DES CŒURS ======== -->
+        <section id="sendHeartSection" style="margin-top:2rem;display:none;">
+            <h3>Envoyer des cœurs à <span id="targetFriendName"></span></h3>
+            <label>
+                Nombre (1‑15) :
+                <input type="range" id="heartSlider" min="1" max="15" value="1">
+                <span id="heartCount">1</span>
+            </label>
+            <button id="confirmSendBtn">Valider</button>
+            <button id="cancelSendBtn">Annuler</button>
+        </section>
+
+        <!-- ======== CADEAU QR / CODE ======== -->
+        <section id="giftQrSection" style="margin-top:2rem;display:none;">
+            <h3>Cadeau à partager (crypté)</h3>
+            <canvas id="giftQrCanvas"></canvas>
+            <p id="giftCipher" style="font-family:monospace;word-break:break-all;"></p>
+            <button id="copyGiftBtn">Copier le code du cadeau</button>
+        </section>
+
+        <!-- ======== RECEVOIR DES CŒURS ======== -->
+        <section id="receiveHeartSection" style="margin-top:2rem;">
+            <h3>Recevoir des cœurs</h3>
+            <button id="scanGiftBtn">Scanner le QR‑code reçu</button>
+            <input type="file" id="qrGiftFile" accept="image/*" style="display:none;">
+            <label style="display:block;margin-top:0.5rem;">
+                Ou coller le code crypté reçu :
+                <input type="text" id="giftCodePaste" placeholder="code crypté">
+            </label>
+            <button id="pasteGiftBtn">Valider le cadeau</button>
+        </section>
+
+        <!-- ======== QUÊTES QUOTIDIENNES ======== -->
+        <section id="questsSection" style="margin-top:2rem;">
+            <h3>Quêtes quotidiennes</h3>
+            <ul id="questList"></ul>
+        </section>
+
+        <footer>
+            <p class="txt">©Sharing Love JS – Friends &amp; Quests</p>
+        </footer>
+    </div>
+
+    <script src="core.js"></script>
+    <script src="script.js"></script>
+    <script src="selfCare.js"></script>
+    <script src="friendsAndQuests.js"></script>
+</body>
+
+</html>
+</body>
+
+</html>
