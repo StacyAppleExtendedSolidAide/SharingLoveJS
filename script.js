@@ -38,12 +38,13 @@ function onTap(event) {
 }
 
 /**
- * Crée un cœur flottant.
+ * spawnFloatingHeart
  *
- * @param {MouseEvent} e          – événement de clic (coordonnées)
- * @param {string} [forcedColor] – couleur à appliquer (si fournie)
+ * @param {MouseEvent} e          CLICK LOCATION
+ * @param {string} [forcedColor]  CURRENT COLOR
  */
 function spawnFloatingHeart(e, forcedColor) {
+    const g = window.SharingLoveStacyGame;
     const container = document.getElementById("floatingHearts");
     if (!container) return;
 
@@ -81,7 +82,7 @@ function spawnFloatingHeart(e, forcedColor) {
 }
 
 /**
- * Formate un nombre avec **maximum deux décimales**.
+ *   formatTwoDecimals :
  * - 12.345 → "12.35"
  * - 12.300 → "12.3"
  * - 12.000 → "12"
@@ -90,16 +91,18 @@ function spawnFloatingHeart(e, forcedColor) {
  * @returns {string}
  */
 function formatTwoDecimals(v) {
+    const g = window.SharingLoveStacyGame;
     return Number(v.toFixed(2)).toString();
 }
 /**
- * Crée le texte « +tapValue » qui flotte.
+ * Floating « +tapValue » 
  *
- * @param {MouseEvent} e          – événement de clic (on le conserve pour la direction aléatoire)
- * @param {number} value          – valeur du tap (g.tapValue)
- * @param {string} [forcedColor] – couleur à appliquer (si fournie)
+ * @param {MouseEvent} e          CLICK LOCATION (remember me why we have that here ?)
+ * @param {number} value          tapValue
+ * @param {string} [forcedColor]  CURRENT COLOR
  */
 function spawnFloatingNumber(e, value, forcedColor) {
+    const g = window.SharingLoveStacyGame;
     const container = document.getElementById("floatingHearts");
     if (!container) return;
 

@@ -1,33 +1,10 @@
-const g = window.SharingLoveStacyGame;
-const BOOSTS = [
-    null,
-    { tap: 0.01, idle: 0.01 },
-    { tap: 0.04, idle: 0.04 },
-    { tap: 0.11, idle: 0.11 },
-    { tap: 0.25, idle: 0.25 },
-    { tap: 0.55, idle: 0.55 }
-];
-
-const DURATIONS = {
-    1: 24 * 60 * 60 * 1000,
-    2: 3 * 24 * 60 * 60 * 1000,
-    3: 7 * 24 * 60 * 60 * 1000,
-    4: 14 * 24 * 60 * 60 * 1000,
-    5: 30 * 24 * 60 * 60 * 1000
-};
-
-const CARES = [
-    { name: "Self‑massage", key: "massage", level: 0, unlockTime: 0 },
-    { name: "Méditer", key: "meditate", level: 0, unlockTime: 0 },
-    { name: "Lire un livre", key: "read", level: 0, unlockTime: 0 }
-];
-
 function loadCares() {
+    const g = window.SharingLoveStacyGame;
     const raw = localStorage.getItem("selfCares");
     if (!raw) return;
     try {
         const saved = JSON.parse(raw);
-        CARES.forEach(c => {
+        g.CARES.forEach(c => {
             const s = saved.find(x => x.key === c.key);
             if (s) {
                 c.level = s.level;
@@ -39,7 +16,8 @@ function loadCares() {
 }
 
 function saveCares() {
-    const data = CARES.map(c => ({
+    const g = window.SharingLoveStacyGame;
+    const data = g.CARES.map(c => ({
         key: c.key,
         level: c.level,
         unlockTime: c.unlockTime
@@ -48,11 +26,12 @@ function saveCares() {
 }
 
 function recalcBoosts() {
+    const g = window.SharingLoveStacyGame;
     g.tapValue = 1.0;
     g.idleValue = 0.0;
-    CARES.forEach(c => {
+    g.CARES.forEach(c => {
         if (c.level > 0) {
-            const b = BOOSTS[c.level];
+            const b = g.BOOSTS[c.level];
             g.tapValue *= 1 + b.tap;
             g.idleValue *= 1 + b.idle;
         }
@@ -60,8 +39,9 @@ function recalcBoosts() {
 }
 
 function startUpgrade(key) {
+    const g = window.SharingLoveStacyGame;
     if (g.upgrading) return;
-    const care = CARES.find(c => c.key === key);
+    const care = g.CARES.find(c => c.key === key);
     if (!care) return;
     if (care.level >= 5) return;
     const now = Date.now();
@@ -70,7 +50,7 @@ function startUpgrade(key) {
     g.upgrading = true;
     g.currentKey = key;
     g.upgradeStart = now;
-    g.upgradeLength = DURATIONS[care.level + 1];
+    g.upgradeLength = g.DURATIONS[care.level + 1];
     disableAllButtons(true);
     renderCares();
 
@@ -78,18 +58,19 @@ function startUpgrade(key) {
 }
 
 function finishUpgrade() {
+    const g = window.SharingLoveStacyGame;
     clearInterval(g.progressTimer);
-    const care = CARES.find(c => c.key === g.currentKey);
+    const care = g.CARES.find(c => c.key === g.currentKey);
     if (!care) return;
 
     care.level += 1;
     if (care.level < 5) {
-        care.unlockTime = Date.now() + DURATIONS[care.level];
+        care.unlockTime = Date.now() + g.DURATIONS[care.level];
     } else {
         care.unlockTime = Infinity;
     }
 
-    const b = BOOSTS[care.level];
+    const b = g.BOOSTS[care.level];
     g.tapValue *= 1 + b.tap;
     g.idleValue *= 1 + b.idle;
 
@@ -101,6 +82,7 @@ function finishUpgrade() {
 }
 
 function updateProgress() {
+    const g = window.SharingLoveStacyGame;
     const elapsed = Date.now() - g.upgradeStart;
     const pct = Math.min(100, Math.round((elapsed / g.upgradeLength) * 100));
     const bar = document.querySelector(`.progress-fill[data-key="${g.currentKey}"]`);
@@ -109,19 +91,20 @@ function updateProgress() {
 }
 
 function cheatDivide() {
+    const g = window.SharingLoveStacyGame;
     if (!g.upgrading) return;
     const remaining = g.upgradeLength - (Date.now() - g.upgradeStart);
-    const newRemaining = remaining / 1000; // divide by 1000 ms → seconds
+    const newRemaining = remaining / 1000;
     g.upgradeLength = (Date.now() - g.upgradeStart) + newRemaining;
 }
 
 function resetData() {
+    const g = window.SharingLoveStacyGame;
     localStorage.removeItem("selfCares");
-    CARES.forEach(c => {
+    g.CARES.forEach(c => {
         c.level = 0;
         c.unlockTime = 0;
     });
-    // Reset global game values (they exist on index.html)
     if (typeof score !== "undefined") g.score = 0;
     g.tapValue = 1.0;
     g.idleValue = 0.0;
@@ -139,12 +122,14 @@ function resetData() {
 }
 
 function disableAllButtons(state) {
+    const g = window.SharingLoveStacyGame;
     document.querySelectorAll(".self-care-item button").forEach(b => {
         b.disabled = state;
     });
 }
 
 function formatTime(ms) {
+    const g = window.SharingLoveStacyGame;
     const total = Math.max(0, ms);
     const d = Math.floor(total / (24 * 60 * 60 * 1000));
     const h = Math.floor((total % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
@@ -152,10 +137,11 @@ function formatTime(ms) {
 }
 
 function renderCares() {
+    const g = window.SharingLoveStacyGame;
     const container = document.getElementById("selfCareList");
     if (!container) return;
     container.innerHTML = "";
-    CARES.forEach(c => {
+    g.CARES.forEach(c => {
         const div = document.createElement("div");
         div.className = "self-care-item";
 
@@ -191,6 +177,7 @@ function renderCares() {
 
 /* ---------- DOM‑READY ---------- */
 document.addEventListener("DOMContentLoaded", () => {
+    const g = window.SharingLoveStacyGame;
     loadCares();
     renderCares();
 
@@ -201,5 +188,4 @@ document.addEventListener("DOMContentLoaded", () => {
     if (resetBtn) resetBtn.addEventListener("click", resetData);
 });
 
-/* Refresh UI every minute (helps the countdown timers) */
 setInterval(renderCares, 60 * 1000);

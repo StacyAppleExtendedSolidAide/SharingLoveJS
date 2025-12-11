@@ -7,11 +7,13 @@
     <title>Friends & Quests</title>
     <link rel="stylesheet" href="style.css">
     <script src="settings.js"></script>
-    <script>
+    <!--
+ <script>
         if (typeof window.applySavedBackground === "function") {
             window.applySavedBackground();
         }
     </script>
+    -->
     <!-- Bibliothèques externes -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -44,10 +46,11 @@
                 <label><input type="radio" name="flag" value="asexual"> Asexual</label>
                 <label><input type="radio" name="flag" value="aromantic"> Aromantic</label>
                 <label><input type="radio" name="flag" value="genderfluid"> Genderfluid</label>
+                <!--Future flag (comme d'hab. Parceque j'aime bien copier coller plein de fois.)-->
             </div>
         </header>
 
-        <!-- ======== FORMULAIRE DE CRÉATION / PROFIL ======== -->
+        <!-- Character creation -->
         <section id="creationSection">
             <h3>Créer votre avatar</h3>
 
@@ -95,7 +98,7 @@
             <button id="editProfileBtn">Modifier le profil</button>
         </section>
 
-        <!-- ======== CODE / QR DE MON PROFIL ======== -->
+        <!-- My character QR code -->
         <section id="qrSection" style="margin-top:1.5rem;">
             <h3>Mon identifiant (crypté)</h3>
             <canvas id="qrCanvas"></canvas>
@@ -107,7 +110,7 @@
             </div>
         </section>
 
-        <!-- ======== AJOUTER UN AMI ======== -->
+        <!--  Add a friend  -->
         <section id="addFriendSection" style="margin-top:2rem;">
             <h3>Ajouter un ami</h3>
             <button id="scanFriendBtn">Scanner le QR‑code d’un ami</button>
@@ -119,14 +122,14 @@
             <button id="pasteFriendBtn">Valider le code</button>
         </section>
 
-        <!-- ======== LISTE D'AMIS ======== -->
+        <!-- Friend list -->
         <section id="friendsListSection" style="margin-top:2rem;">
             <h3>Mes amis</h3>
             <ul id="friendsList"></ul>
             <p id="noFriendsMsg">Vous n’avez encore aucun ami.</p>
         </section>
 
-        <!-- ======== ENVOYER DES CŒURS ======== -->
+        <!-- Send hearts -->
         <section id="sendHeartSection" style="margin-top:2rem;display:none;">
             <h3>Envoyer des cœurs à <span id="targetFriendName"></span></h3>
             <label>
@@ -138,7 +141,7 @@
             <button id="cancelSendBtn">Annuler</button>
         </section>
 
-        <!-- ======== CADEAU QR / CODE ======== -->
+        <!-- gift QR code -->
         <section id="giftQrSection" style="margin-top:2rem;display:none;">
             <h3>Cadeau à partager (crypté)</h3>
             <canvas id="giftQrCanvas"></canvas>
@@ -146,7 +149,7 @@
             <button id="copyGiftBtn">Copier le code du cadeau</button>
         </section>
 
-        <!-- ======== RECEVOIR DES CŒURS ======== -->
+        <!-- Recive hearts -->
         <section id="receiveHeartSection" style="margin-top:2rem;">
             <h3>Recevoir des cœurs</h3>
             <button id="scanGiftBtn">Scanner le QR‑code reçu</button>
@@ -158,7 +161,7 @@
             <button id="pasteGiftBtn">Valider le cadeau</button>
         </section>
 
-        <!-- ======== QUÊTES QUOTIDIENNES ======== -->
+        <!-- Daily quests -->
         <section id="questsSection" style="margin-top:2rem;">
             <h3>Quêtes quotidiennes</h3>
             <ul id="questList"></ul>

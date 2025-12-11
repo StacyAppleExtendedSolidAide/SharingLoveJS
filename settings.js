@@ -12,7 +12,13 @@
  * @param {string[]} colors
  * @returns {string} 
  */
+//!\ _________________Warning : const g sits only here or inside functions. 
+//!\ _________________This is used for color synergy.
+const g = window.SharingLoveStacyGame;
+//!\ _________________Right now, it's the best option I've found to keep same color evrywere.
+
 function buildCssLinearGradient(colors) {
+    const g = window.SharingLoveStacyGame;
     const n = colors.length;
     if (n === 0) return "none";
     const stops = colors.map((c, i) => {
@@ -21,87 +27,13 @@ function buildCssLinearGradient(colors) {
     }).join(", ");
     return `linear-gradient(to bottom, ${stops})`;
 }
+
 /* -------------------------------------------------------------------
    Each array contains the colors of a given pride flag
 ------------------------------------------------------------------- */
-const FLAG_PALETTES = {
-    trans: [
-        "#5BCEFA",
-        "#F5A9B8",
-        "#FFFFFF",
-        "#F5A9B8",
-        "#5BCEFA"
-    ],
-    pride: [
-        "#E40303",
-        "#FF8C00",
-        "#FFED00",
-        "#008026",
-        "#004CFF",
-        "#732982"
-    ],
-    bisexual: [
-        "#D60270",
-        "#D60270",
-        "#9B4F96",
-        "#0038A8",
-        "#0038A8"
-    ],
-    lesbian: [
-        "#D52D00",
-        "#EF7627",
-        "#FF9A56",
-        "#FFFFFF",
-        "#D162A4",
-        "#B55690",
-        "#A30262"
-    ],
-    pansexual: [
-        "#FF218C",
-        "#FFD800",
-        "#21B1FF"
-    ],
-    agender: [
-        "#000000",
-        "#BCC4C7",
-        "#FFFFFF",
-        "#B7F684",
-        "#FFFFFF",
-        "#BCC4C7",
-        "#000000"
-    ],
-    boyflux: [
-        "#D8E9F8",
-        "#6EACF5",
-        "#033570",
-        "#9FEDAC",
-        "#033570",
-        "#6EACF5",
-        "#D8E9F8",
-    ],
-    asexual: [
-        "#000000",
-        "#A3A3A3",
-        "#FFFFFF",
-        "#800080",
-    ],
-    aromantic: [
-        "#3DA542",
-        "#A7D379",
-        "#FFFFFF",
-        "#A9A9A9",
-        "#000000",
-    ],
-    genderfluid: [
-        "#FF76A4",
-        "#FFFFFF",
-        "#C011D7",
-        "#000000",
-        "#2F3CBE",
-    ]
-};
 
 function buildLinearGradient(colors, id = "heartGrad") {
+    const g = window.SharingLoveStacyGame;
     const ns = "http://www.w3.org/2000/svg";
     const grad = document.createElementNS(ns, "linearGradient");
     grad.setAttribute("id", id);
@@ -114,6 +46,7 @@ function buildLinearGradient(colors, id = "heartGrad") {
 
     const n = colors.length;
     colors.forEach((col, i) => {
+        const g = window.SharingLoveStacyGame;
         const stop = document.createElementNS(ns, "stop");
         const offset = (n === 1) ? "0%" : `${(i / (n - 1)) * 100}%`;
         stop.setAttribute("offset", offset);
@@ -125,14 +58,44 @@ function buildLinearGradient(colors, id = "heartGrad") {
 }
 
 function randomFlagColor() {
-    const selected = document.querySelector('input[name="flag"]:checked').value;
-    const palette = FLAG_PALETTES[selected];
-    if (!palette || palette.length === 0) return "#ffffff";
-    const idx = Math.floor(Math.random() * palette.length);
-    return palette[idx];
+    const g = window.SharingLoveStacyGame;
+    const colors = g.FLAG_PALETTES[g.currentPaletteKey];
+    const safeColors = colors && colors.length > 0 ? colors : g.FLAG_PALETTES.trans;
+    return safeColors[Math.floor(Math.random() * safeColors.length)];
 }
 
+window.randomFlagColor = randomFlagColor;
+/**
+ * Apply select color pal
+ * @param {string} flagKey 
+ */
+function applyPalette(flagKey) {
+    const g = window.SharingLoveStacyGame;
+    const colors = g.FLAG_PALETTES[flagKey];
+    if (!colors) return;
+
+    g.currentPaletteKey = flagKey;
+    localStorage.setItem('selectedPalette', flagKey);
+
+    const gradient = buildCssLinearGradient(colors);
+    document.body.style.background = gradient;
+    const container = document.getElementById("gradientContainer");
+    const heartPath = document.querySelector(".heart path");
+    if (container) {
+        while (container.firstChild) container.removeChild(container.firstChild);
+        container.appendChild(buildLinearGradient(colors));
+    }
+
+    if (heartPath) {
+        heartPath.setAttribute("fill", "url(#heartGrad)");
+    }
+    updateBackHeartColorTransition();
+}
+window.applyPalette = applyPalette;
+
+
 function updateBackHeartColorTransition() {
+    const g = window.SharingLoveStacyGame;
     const backHeartSvg = document.getElementById('backHeartPath');
     if (!backHeartSvg) return;
     const color = randomFlagColor();
@@ -140,32 +103,33 @@ function updateBackHeartColorTransition() {
 }
 
 
-function applyPalette(paletteName) {
-    const colors = FLAG_PALETTES[paletteName];
-    if (!colors) return;
-    localStorage.setItem('selectedPalette', paletteName);
-    const app = document.getElementById("app");
-    app.style.backgroundImage = buildCssLinearGradient(colors);
-    const container = document.getElementById("gradientContainer");
-    while (container.firstChild) container.removeChild(container.firstChild);
-    container.appendChild(buildLinearGradient(colors));
-    const heartPath = document.querySelector(".heart path");
-
-    if (heartPath) {
-        heartPath.setAttribute("fill", "url(#heartGrad)");
-        //      updateBackHeartColor();
-    }
-}
+//function applyPalette(paletteName) {
+//   const colors = FLAG_PALETTES[paletteName];
+//   if (!colors) return;
+//   localStorage.setItem('selectedPalette', paletteName);
+//   const app = document.getElementById("app");
+//   app.style.backgroundImage = buildCssLinearGradient(colors);
+//   const container = document.getElementById("gradientContainer");
+//   while (container.firstChild) container.removeChild(container.firstChild);
+//   container.appendChild(buildLinearGradient(colors));
+//   const heartPath = document.querySelector(".heart path");
+//
+//    if (heartPath) {
+//        heartPath.setAttribute("fill", "url(#heartGrad)");
+//        //      updateBackHeartColor();
+//    }
+//}
 
 
 function insertFlagPreviews() {
+    const g = window.SharingLoveStacyGame;
     const radios = document.querySelectorAll('input[name="flag"]');
     radios.forEach(radio => {
         const label = radio.parentNode;
         if (label.querySelector('.flag-preview')) return;
 
         const paletteName = radio.value;
-        const colors = FLAG_PALETTES[paletteName] || [];
+        const colors = g.FLAG_PALETTES[paletteName] || [];
         if (colors.length === 0) return;
 
         const preview = document.createElement('span');
@@ -188,27 +152,16 @@ function insertFlagPreviews() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const settingsBtn = document.getElementById("settingsBtn");
-    const modal = document.getElementById("settingsModal");
+    const g = window.SharingLoveStacyGame;
+    const savedPaletteKey = localStorage.getItem('selectedPalette') || 'trans';
+    applyPalette(savedPaletteKey);
+    const savedRadio = document.querySelector(`input[name="flag"][value="${savedPaletteKey}"]`);
 
-    settingsBtn.addEventListener("click", () => {
-        modal.style.display = (modal.style.display === "block") ? "none" : "block";
-    });
-    document.addEventListener("click", (e) => {
-        if (!modal.contains(e.target) && e.target !== settingsBtn) {
-            modal.style.display = "none";
-        }
-    });
-
-    const savedPalette = localStorage.getItem('selectedPalette') || 'trans';
-    const savedRadio = document.querySelector(`input[name="flag"][value="${savedPalette}"]`);
     if (savedRadio) savedRadio.checked = true;
-    applyPalette(savedPalette);
-
     insertFlagPreviews();
     const backHeartPath = document.getElementById('backHeartPath');
+
     if (backHeartPath) {
-        updateBackHeartColorTransition();
         if (!window._backHeartTimer) {
             window._backHeartTimer = setInterval(updateBackHeartColorTransition, 1000);
         }
@@ -217,16 +170,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const radios = document.querySelectorAll('input[name="flag"]');
     radios.forEach(r => r.addEventListener("change", (e) => {
         applyPalette(e.target.value);
-        const backHeartPath = document.getElementById('backHeartPath');
-        if (backHeartPath) {
-            updateBackHeartColorTransition();
-        }
-        //        const backHeartPath = document.getElementById('backHeartPath');
-        //       if (backHeartPath) {
-        //           updateBackHeartColorTransition();
-        //           setInterval(updateBackHeartColorTransition, 1000);
-        //        }
+
     }));
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+
+    if (settingsBtn && settingsModal) {
+        settingsBtn.addEventListener('click', () => {
+            if (settingsModal.style.display === 'block') {
+                settingsModal.style.display = 'none';
+            } else {
+                settingsModal.style.display = 'block';
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (settingsModal.style.display === 'block' &&
+                !settingsModal.contains(e.target) &&
+                e.target !== settingsBtn) {
+                settingsModal.style.display = 'none';
+            }
+        });
+    }
 });
 
 //const savedPalette = localStorage.getItem('selectedPalette') || 'trans';
@@ -234,6 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 window.addEventListener('storage', (e) => {
+    const g = window.SharingLoveStacyGame;
     if (e.key === 'selectedPalette' && e.newValue) {
         applyPalette(e.newValue);
         const radio = document.querySelector(`input[name="flag"][value="${e.newValue}"]`);
