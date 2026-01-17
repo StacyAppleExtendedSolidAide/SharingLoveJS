@@ -289,3 +289,7 @@ footer {
     text-align: center;
     opacity: 0.8;
 }
+
+#backHeartPath {
+    stroke: var(--back-heart-color, #000);
+}
